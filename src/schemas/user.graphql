@@ -1,0 +1,22 @@
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  birthdate: LocalDate!
+  institution: String!
+}
+
+input CreateUserInput {
+  name: String!
+  email: String!
+  institution: String!
+  birthdate: LocalDate!
+}
+
+extend type Query {
+  users: [User]
+}
+
+extend type Mutation {
+  createUser(data: CreateUserInput!): User
+}

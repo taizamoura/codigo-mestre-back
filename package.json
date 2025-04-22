@@ -1,0 +1,28 @@
+{
+  "dependencies": {
+    "@graphql-tools/load-files": "^7.0.1",
+    "@newrelic/apollo-server-plugin": "^7.0.0",
+    "apollo-server-express": "^3.13.0",
+    "apollo-server-koa": "^3.13.0",
+    "argon2": "^0.41.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "graphql": "^16.10.0",
+    "graphql-query-compress": "^1.2.4",
+    "jsonwebtoken": "^9.0.2",
+    "knex": "^3.1.0",
+    "koa": "^2.16.1",
+    "lodash": "^4.17.21",
+    "newrelic": "^12.17.0",
+    "pg": "^8.14.1",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "scripts": {
+    "dev": "NODE_ENV=development LOG_LEVEL=debug nodemon --ext js,graphql bin/index.js"
+  },
+  "type": "commonjs"
+}

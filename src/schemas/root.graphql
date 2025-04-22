@@ -1,0 +1,51 @@
+# scalar Date #! Deprecated
+scalar LocalDate
+# scalar DateTime
+# scalar Upload
+# scalar CPF
+# scalar CNPJ
+# scalar CEP
+# scalar NonEmptyString
+# scalar PositiveInt
+# scalar PIS
+# scalar PhoneNumber
+# scalar SimNaoNA
+# scalar UUID
+# scalar IP
+scalar JSON
+# scalar BigInt
+
+# enum OrderType {
+#   ASC
+#   DESC
+# }
+
+# enum DuplicationAction {
+#   CANCEL
+#   REPLACE
+#   KEEP_BOTH
+# }
+
+# input OrderBy {
+#   column: String!
+#   order: OrderType!
+# }
+
+# input Notification {
+#   message: String
+#   sendEmail: Boolean
+# }
+
+# input DateRange {
+#   inicio: LocalDate
+#   fim: LocalDate
+# }
+
+type Query @needAuth {
+  ping: String! @allowGuest
+}
+
+type Mutation @needAuth {
+  ping: String!
+  sendEvent(type: String!, body: JSON, control: Boolean): String
+}

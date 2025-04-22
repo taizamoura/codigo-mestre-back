@@ -1,0 +1,8 @@
+type Auth {
+  token: String!
+  user: User!
+}
+
+extend type Mutation {
+  auth(email: String!, password: String!): Auth! @allowGuest
+}
