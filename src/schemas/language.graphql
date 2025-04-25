@@ -1,0 +1,8 @@
+type Language {
+  id: ID!
+  name: String!
+}
+
+extend type Query {
+  languages: [Language!]
+}

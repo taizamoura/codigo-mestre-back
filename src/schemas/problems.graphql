@@ -1,0 +1,41 @@
+type Problem {
+  id: ID!
+  title: String!
+  description: String!
+  category: ProblemCategory!
+  inputExample: String!
+  outputExample: String!
+  inputTest: String!
+  outputTest: String!
+}
+
+# type ProblemAnalysis {
+#   id: ID!
+#   title: String!
+#   description: String!
+#   category: ProblemCategory!
+#   inputExample: String!
+#   outputExample: String!
+#   inputTest: String!
+#   outputTest: String!
+# }
+
+enum ProblemCategory {
+  beginner
+  intermediate
+  advanced
+}
+
+input ProblemAnalysisInput {
+  problemId: ID!
+  languageId: ID!
+  code: String!
+}
+
+extend type Query {
+  problems: [Problem!]
+}
+
+extend type Mutation {
+  analyzeProblem(input: ProblemAnalysisInput!): Boolean!
+}
