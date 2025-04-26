@@ -1,5 +1,6 @@
 const axios = require("axios");
 require("dotenv").config();
+const { PROBLEMS_RESPONSES } = require('../../../domains/problems/index')
 
 const JUDGE0_URL = process.env.JUDGE0_API_URL;
 
@@ -38,7 +39,7 @@ async function analyzeProblem(_, { input }, { database }) {
     const response = PROBLEMS_RESPONSES[status] || PROBLEM_RESPONSE_DEFAULT;
 
     return {
-      ...response,
+      response,
     }
 
   } catch (error) {
