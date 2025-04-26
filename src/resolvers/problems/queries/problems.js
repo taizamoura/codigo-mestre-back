@@ -1,14 +1,9 @@
+const { SELECT_PROBLEM } = require("../../../domains/problems");
+
 async function problems(_, __, ctx) {
-  return ctx.database('problems').select([
-    'id', 
-    'title', 
-    'description', 
-    'category',
-    'input_example as inputExample',
-    'output_example as outputExample',
-  ])
+  return ctx.database("problems").select(SELECT_PROBLEM).orderBy("id", "asc");
 }
 
 module.exports = {
-  problems
+  problems,
 };

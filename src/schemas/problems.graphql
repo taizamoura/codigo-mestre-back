@@ -9,16 +9,16 @@ type Problem {
   outputTest: String!
 }
 
-# type ProblemAnalysis {
-#   id: ID!
-#   title: String!
-#   description: String!
-#   category: ProblemCategory!
-#   inputExample: String!
-#   outputExample: String!
-#   inputTest: String!
-#   outputTest: String!
-# }
+type AnalysiResponse {
+  code: String!
+  status: String!
+  message: String!
+}
+
+type ProblemAnalysis {
+  solutionId: ID
+  response: AnalysiResponse!
+}
 
 enum ProblemCategory {
   beginner
@@ -34,8 +34,9 @@ input ProblemAnalysisInput {
 
 extend type Query {
   problems: [Problem!]
+  getProblem(id: ID!): Problem!
 }
 
 extend type Mutation {
-  analyzeProblem(input: ProblemAnalysisInput!): Boolean!
+  analyzeProblem(input: ProblemAnalysisInput!): ProblemAnalysis!
 }

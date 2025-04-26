@@ -1,8 +1,7 @@
 const axios = require("axios");
-require('dotenv').config();
+require("dotenv").config();
 
-
-const JUDGE0_URL = process.env.JUDGE0_API_URL
+const JUDGE0_URL = process.env.JUDGE0_API_URL;
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -16,20 +15,15 @@ async function analyzeProblem(_, { input }, { database }) {
     ]);
 
   try {
-    const submission = await axios.post(`${JUDGE0_URL}/submissions/?base64_encoded=false&wait=false`, {
-      language_id: languageId,
-      source_code: code,
-      stdin: inputExample,
-      expected_output: outputExample,
-    })
-    console.log({ submission: {
-      language_id: languageId,
-      source_code: code,
-      stdin: '3',
-      expected_output: '2',
-      base64_encoded: false,
-    } })
-
+    const submission = await axios.post(
+      `${JUDGE0_URL}/submissions/?base64_encoded=false&wait=false`,
+      {
+        language_id: languageId,
+        source_code: code,
+        stdin: inputExample,
+        expected_output: outputExample,
+      }
+    );
     const { token } = submission.data;
 
     let result;
@@ -40,9 +34,15 @@ async function analyzeProblem(_, { input }, { database }) {
       await delay(1000);
     }
 
-    console.log({ result })
-  } catch(error) {
-    console.log({  error })
+    const status = result.status.id
+    const response = PROBLEMS_RESPONSES[status] || PROBLEM_RESPONSE_DEFAULT;
+
+    return {
+      ...response,
+    }
+
+  } catch (error) {
+    console.log({ error });
   }
 
   return true;
