@@ -9,7 +9,7 @@ exports.up = function (knex) {
     table.text('input_example').notNullable();       // Exemplo de entrada
     table.text('output_example').notNullable();      // Exemplo de saída
     table.text('input_test').notNullable();          // Entrada real usada no teste
-    table.text('expected_output').notNullable();     // Saída esperada no teste
+    table.text('output_test').notNullable();     // Saída esperada no teste
     table.integer('time_limit').defaultTo(2);        // Tempo limite opcional (em segundos)
     table.integer('memory_limit').defaultTo(128);    // Memória limite opcional (em MB)
 

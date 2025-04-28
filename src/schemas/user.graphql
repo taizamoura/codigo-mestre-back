@@ -11,6 +11,7 @@ input CreateUserInput {
   email: String!
   institution: String!
   birthdate: LocalDate!
+  admin: Boolean!
 }
 
 extend type Query {
@@ -18,5 +19,5 @@ extend type Query {
 }
 
 extend type Mutation {
-  createUser(data: CreateUserInput!): User
+  createUser(data: CreateUserInput!): User @allowGuest
 }

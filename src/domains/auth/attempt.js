@@ -28,7 +28,7 @@ const attemptLogin = async ({ database, logger }, { email, password }) => {
   await updateLastLogin(database, user);
 
   const token = jwt.sign({ id: user.id, email: user.email }, JWT_KEY, {
-    expiresIn: "2h",
+    expiresIn: "10h",
   });
   
   return { token, user };

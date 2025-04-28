@@ -24,8 +24,6 @@ const getUser = async (database, logger, email) => {
         "id",
         "email",
         "name",
-        "creation_date_password as creationDatePassword",
-        "password_validity as passwordValidity",
         "password"
       ]);
 

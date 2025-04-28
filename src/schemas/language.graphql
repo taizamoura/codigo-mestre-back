@@ -1,6 +1,7 @@
 type Language {
   id: ID!
   name: String!
+  template: String!
 }
 
 extend type Query {

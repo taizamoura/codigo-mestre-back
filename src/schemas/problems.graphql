@@ -9,15 +9,27 @@ type Problem {
   outputTest: String!
 }
 
-type AnalysiResponse {
+type AnalysisResponse {
   code: String!
   status: String!
   message: String!
 }
 
+type CodeSolution {
+  lines: Int!
+  variables: Int!
+  connectives: Int!
+  jumps: Int!
+  ciclomaticComplexity: Int!
+  edges: Int!
+  nodes: Int!
+  time: Float!
+  graphSVG: String!
+}
+
 type ProblemAnalysis {
-  solutionId: ID
-  response: AnalysiResponse!
+  response: AnalysisResponse!
+  solution: CodeSolution
 }
 
 enum ProblemCategory {
