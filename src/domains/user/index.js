@@ -2,6 +2,7 @@ const SELECT_USER = [
   'id',
   'name',
   'email',
+  'admin',
   'birthdate',
   'institution',
 ]

@@ -24,7 +24,8 @@ const getUser = async (database, logger, email) => {
         "id",
         "email",
         "name",
-        "password"
+        "password",
+        "admin",
       ]);
 
     return user;

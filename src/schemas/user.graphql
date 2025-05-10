@@ -4,6 +4,7 @@ type User {
   email: String!
   birthdate: LocalDate!
   institution: String!
+  admin: Boolean!
 }
 
 input CreateUserInput {
@@ -15,6 +16,7 @@ input CreateUserInput {
 }
 
 extend type Query {
+  loadData: User!
   users: [User]
 }
 
