@@ -16,15 +16,15 @@ type AnalysisResponse {
 }
 
 type CodeSolution {
-  lines: Int!
-  variables: Int!
-  connectives: Int!
-  jumps: Int!
-  ciclomaticComplexity: Int!
-  edges: Int!
-  nodes: Int!
-  time: Float!
-  graphSVG: String!
+  lines: Int
+  variables: Int
+  connectives: Int
+  jumps: Int
+  ciclomaticComplexity: Int
+  edges: Int
+  nodes: Int
+  time: Float
+  graphSVG: String
 }
 
 type ProblemAnalysis {
@@ -44,6 +44,15 @@ input ProblemAnalysisInput {
   code: String!
 }
 
+input ProblemInput {
+  title: String!
+  description: String!
+  category: ProblemCategory!
+  inputExample: String!
+  outputExample: String!
+  inputTest: String!
+  outputTest: String!
+}
 extend type Query {
   problems: [Problem!]
   getProblem(id: ID!): Problem!
@@ -51,4 +60,5 @@ extend type Query {
 
 extend type Mutation {
   analyzeProblem(input: ProblemAnalysisInput!): ProblemAnalysis!
+  createProblem(input: ProblemInput!): Problem!
 }
