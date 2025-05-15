@@ -75,8 +75,11 @@ const SELECT_PROBLEM = [
   "output_example as outputExample",
 ];
 
+const SUCCES_CODE = 3
+
 module.exports = {
   PROBLEMS_RESPONSES,
   SELECT_PROBLEM,
-  PROBLEM_RESPONSE_DEFAULT
+  PROBLEM_RESPONSE_DEFAULT,
+  SUCCES_CODE
 };

@@ -7,6 +7,8 @@ type Problem {
   outputExample: String!
   inputTest: String!
   outputTest: String!
+  totalSolutions: Int
+  solution: CodeSolution
 }
 
 type AnalysisResponse {
@@ -16,19 +18,28 @@ type AnalysisResponse {
 }
 
 type CodeSolution {
-  lines: Int
+  id: ID!
+  controlFlowCommands: Int
+  logicalOperators: Int
+  comparisonsOperators: Int
   variables: Int
-  connectives: Int
-  jumps: Int
-  ciclomaticComplexity: Int
-  edges: Int
-  nodes: Int
-  time: Float
-  graphSVG: String
+  lines: Int
+  executionTimeSeconds: Float
+  cyclomaticComplexity: Int
+  average: Float
+  graph: String
+  code: String
+}
+
+type Ranking {
+  rank: Int!
+  user: User!
+  score: Int!
+  graph: String!
 }
 
 type ProblemAnalysis {
-  response: AnalysisResponse!
+  response: AnalysisResponse
   solution: CodeSolution
 }
 
@@ -56,6 +67,8 @@ input ProblemInput {
 extend type Query {
   problems: [Problem!]
   getProblem(id: ID!): Problem!
+  getRankingByProblem(problemId: Int!): [Ranking!]!
+  getSolution(solutionId: Int!): CodeSolution!
 }
 
 extend type Mutation {
