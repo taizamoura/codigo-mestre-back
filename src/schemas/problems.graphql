@@ -19,6 +19,7 @@ type AnalysisResponse {
 
 type CodeSolution {
   id: ID!
+  languageId: Int!
   controlFlowCommands: Int
   logicalOperators: Int
   comparisonsOperators: Int
@@ -31,11 +32,17 @@ type CodeSolution {
   code: String
 }
 
-type Ranking {
+type RankingByProblem {
   rank: Int!
   user: User!
   score: Int!
   graph: String!
+}
+
+type Ranking {
+  rank: Int!
+  user: User!
+  score: Int!
 }
 
 type ProblemAnalysis {
@@ -64,10 +71,12 @@ input ProblemInput {
   inputTest: String!
   outputTest: String!
 }
+
 extend type Query {
   problems: [Problem!]
   getProblem(id: ID!): Problem!
-  getRankingByProblem(problemId: Int!): [Ranking!]!
+  getRankingByProblem(problemId: Int!): [RankingByProblem!]!
+  getRanking: [Ranking!]!
   getSolution(solutionId: Int!): CodeSolution!
 }
 
