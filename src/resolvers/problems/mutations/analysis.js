@@ -12,7 +12,6 @@ const {
   parseCode,
   SELECT_SOLUTION,
 } = require("../../../domains/analysis");
-const JUDGE0_URL = process.env.JUDGE0_API_URL;
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -39,7 +38,7 @@ async function analyzeProblem(_, { input }, { database, user }) {
     const response = PROBLEMS_RESPONSES[status] || PROBLEM_RESPONSE_DEFAULT;
 
     if (status !== SUCCES_CODE) {
-      return { response}
+      return { response };
     }
 
     const time = result?.time;
@@ -50,27 +49,28 @@ async function analyzeProblem(_, { input }, { database, user }) {
     const comparatives = countComparativeCommands(code);
     const { graph, nodes, edges } = parseCode(code);
 
-    const [solution] = await database("solutions").insert({
-      language_id: languageId,
-      problem_id: problemId,
-      code,
-      control_flow_commands: diversions,
-      logical_operators: logicalConnectives,
-      comparisons_operators: comparatives,
-      variables,
-      lines,
-      execution_time_seconds: time,
-      cyclomatic_complexity: edges - nodes + 2,
-      average: 0.0,
-      graph_nodes: nodes,
-      graph_edges: edges,
-      graph,
-      user_id: user.id,
-      updated_at: new Date(),
-    })
-    .onConflict(['user_id', 'problem_id'])
-    .merge()
-    .returning(SELECT_SOLUTION)
+    const [solution] = await database("solutions")
+      .insert({
+        language_id: languageId,
+        problem_id: problemId,
+        code,
+        control_flow_commands: diversions,
+        logical_operators: logicalConnectives,
+        comparisons_operators: comparatives,
+        variables,
+        lines,
+        execution_time_seconds: time,
+        cyclomatic_complexity: edges - nodes + 2,
+        average: 0.0,
+        graph_nodes: nodes,
+        graph_edges: edges,
+        graph,
+        user_id: user.id,
+        updated_at: new Date(),
+      })
+      .onConflict(["user_id", "problem_id"])
+      .merge()
+      .returning(SELECT_SOLUTION);
 
     return {
       response,
