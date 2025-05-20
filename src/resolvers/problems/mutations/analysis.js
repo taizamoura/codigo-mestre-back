@@ -17,19 +17,17 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function analyzeProblem(_, { input }, { database, user }) {
   const { problemId, languageId, code } = input;
-  const { inputExample, outputExample } = await database("problems")
+  const { inputOutputTest } = await database("problems")
     .where({ id: problemId })
     .first([
-      "input_example as inputExample",
-      "output_example as outputExample",
+      "input_output_test as inputOutputTest",
     ]);
 
   try {
     const result = await getJudgeAnalysis({
       languageId,
       code,
-      inputExample,
-      outputExample,
+      inputOutputTest,
     });
 
     console.log({ result });

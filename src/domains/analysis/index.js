@@ -12,35 +12,45 @@ const {
   countLogicalConnectives,
   countComparativeCommands,
 } = require("./metrics");
+const { SUCCES_CODE } = require("../problems");
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function getJudgeAnalysis({
-  languageId,
-  code,
-  inputExample,
-  outputExample,
-}) {
-  const submission = await axios.post(
-    `${JUDGE0_URL}/submissions/?base64_encoded=false&wait=false`,
-    {
-      language_id: languageId,
-      source_code: code,
-      stdin: inputExample,
-      expected_output: outputExample,
-    }
-  );
-  const { token } = submission.data;
+async function getJudgeAnalysis({ languageId, code, inputOutputTest }) {
+  let lastResult = null;
+  for (const test of inputOutputTest) {
+    const { input, output } = test;
+    console.log({ input, output });
+    const submission = await axios.post(
+      `${JUDGE0_URL}/submissions/?base64_encoded=false&wait=false`,
+      {
+        language_id: languageId,
+        source_code: code,
+        stdin: input,
+        expected_output: output,
+      }
+    );
+    const { token } = submission.data;
 
-  let result;
-  while (true) {
-    const res = await axios.get(`${JUDGE0_URL}/submissions/${token}`);
-    result = res.data;
-    if (result.status.id > 2) break;
-    await delay(1000);
+    let result;
+    while (true) {
+      const res = await axios.get(`${JUDGE0_URL}/submissions/${token}`);
+      result = res.data;
+      if (result.status.id > 2) break;
+      await delay(1000);
+    }
+
+    const status = result.status.id;
+
+    if (status !== SUCCES_CODE) {
+      lastResult = result;
+      break;
+    }
+
+    lastResult = result;
   }
 
-  return result;
+  return lastResult;
 }
 
 function walk(node, level = 0) {

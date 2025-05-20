@@ -71,8 +71,8 @@ const SELECT_PROBLEM = [
   "title",
   "description",
   "category",
-  "input_example as inputExample",
-  "output_example as outputExample",
+  "input_output_example as inputOutputExample",
+  "input_output_test as inputOutputTest",
 ];
 
 const SUCCES_CODE = 3

@@ -3,10 +3,8 @@ type Problem {
   title: String!
   description: String!
   category: ProblemCategory!
-  inputExample: String!
-  outputExample: String!
-  inputTest: String!
-  outputTest: String!
+  inputOutputExample: JSON!
+  inputOutputTest: String!
   totalSolutions: Int
   solution: CodeSolution
 }
