@@ -44,5 +44,5 @@ exports.up = function (knex) {
 };
 
 exports.down = function (knex) {
-  return knex.schema.dropTable("language_diversion_commands");
+  return knex.schema.dropTable("solutions");
 };
