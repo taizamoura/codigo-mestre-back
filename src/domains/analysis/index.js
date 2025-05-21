@@ -19,8 +19,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function getJudgeAnalysis({ languageId, code, inputOutputTest }) {
   let lastResult = null;
-  const testinho = [inputOutputTest[0]];
-  for (const test of testinho) {
+  for (const test of inputOutputTest) {
     const { input, output } = test;
 
     const submission = await axios.post(
