@@ -11,6 +11,7 @@ const {
   countComparativeCommands,
   parseCode,
   SELECT_SOLUTION,
+  calculateAvarege,
 } = require("../../../domains/analysis");
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -19,9 +20,7 @@ async function analyzeProblem(_, { input }, { database, user }) {
   const { problemId, languageId, code } = input;
   const { inputOutputTest } = await database("problems")
     .where({ id: problemId })
-    .first([
-      "input_output_test as inputOutputTest",
-    ]);
+    .first(["input_output_test as inputOutputTest"]);
 
   try {
     const result = await getJudgeAnalysis({
@@ -29,8 +28,6 @@ async function analyzeProblem(_, { input }, { database, user }) {
       code,
       inputOutputTest,
     });
-
-    console.log({ result });
 
     const status = result.status.id;
     const response = PROBLEMS_RESPONSES[status] || PROBLEM_RESPONSE_DEFAULT;
@@ -46,20 +43,30 @@ async function analyzeProblem(_, { input }, { database, user }) {
     const logicalConnectives = countLogicalConnectives(code);
     const comparatives = countComparativeCommands(code);
     const { graph, nodes, edges } = parseCode(code);
+    const cyclomaticComplexity = edges - nodes + 2;
+    const average = calculateAvarege({
+      cyclomaticComplexity,
+      diversions,
+      logicalConnectives,
+      comparatives,
+      variables,
+      time,
+      lines,
+    });
 
     const [solution] = await database("solutions")
       .insert({
         language_id: languageId,
         problem_id: problemId,
         code,
+        cyclomatic_complexity: cyclomaticComplexity,
         control_flow_commands: diversions,
         logical_operators: logicalConnectives,
         comparisons_operators: comparatives,
         variables,
         lines,
         execution_time_seconds: time,
-        cyclomatic_complexity: edges - nodes + 2,
-        average: 0.0,
+        average,
         graph_nodes: nodes,
         graph_edges: edges,
         graph,

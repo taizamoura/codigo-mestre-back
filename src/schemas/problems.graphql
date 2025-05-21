@@ -33,14 +33,14 @@ type CodeSolution {
 type RankingByProblem {
   rank: Int!
   user: User!
-  score: Int!
+  score: Float!
   graph: String!
 }
 
 type Ranking {
   rank: Int!
   user: User!
-  score: Int!
+  score: Float!
 }
 
 type ProblemAnalysis {

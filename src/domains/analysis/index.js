@@ -13,14 +13,16 @@ const {
   countComparativeCommands,
 } = require("./metrics");
 const { SUCCES_CODE } = require("../problems");
+const { some } = require("lodash");
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function getJudgeAnalysis({ languageId, code, inputOutputTest }) {
   let lastResult = null;
-  for (const test of inputOutputTest) {
+  const testinho = [inputOutputTest[0]];
+  for (const test of testinho) {
     const { input, output } = test;
-    console.log({ input, output });
+
     const submission = await axios.post(
       `${JUDGE0_URL}/submissions/?base64_encoded=false&wait=false`,
       {
@@ -53,21 +55,29 @@ async function getJudgeAnalysis({ languageId, code, inputOutputTest }) {
   return lastResult;
 }
 
-function walk(node, level = 0) {
-  const cfg = {
-    nodes: [],
-    edges: [],
-  };
-
-  const indent = "  ".repeat(level);
-  console.log(`${indent}- ${node.type}`);
-
-  for (const child of node.namedChildren) {
-    walk(child, level + 1);
-  }
-}
-
 let lastNode = null;
+
+function adicionarNoEnd(cfg) {
+  const allNodeIds = cfg.nodes.map((n) => n.id);
+  const fromIds = cfg.edges.map((e) => e.from);
+  const toIds = cfg.edges.map((e) => e.to);
+
+  const terminalNodes = allNodeIds.filter(
+    (id) => !fromIds.includes(id) || !toIds.includes(id)
+  );
+  const nonSourceTerminals = allNodeIds.filter(
+    (id) => !cfg.edges.some((e) => e.from === id)
+  );
+
+  const endId = `n${cfg.nodes.length}`;
+  cfg.nodes.push({ id: endId, label: "end" });
+
+  for (const nodeId of nonSourceTerminals) {
+    cfg.edges.push({ from: nodeId, to: endId });
+  }
+
+  return cfg;
+}
 
 function construirCFG(node, cfg = { nodes: [], edges: [] }, parentId = null) {
   // Ignorar nós que não afetam o fluxo de controle
@@ -92,12 +102,47 @@ function construirCFG(node, cfg = { nodes: [], edges: [] }, parentId = null) {
     "assignment_expression",
     "binary_expression",
     "parenthesized_expression",
+    "array_declarator",
+    "update_expression",
+    "subscript_expression",
+    "conditional_expression",
+    "labeled_statement",
+    "statement_identifier",
+    "unary_expression",
   ];
 
-  // console.log({ node: node.parent.type })
+  const diversionTypes = [
+    "if_statement",
+    "for_statement",
+    "while_statement",
+    "else_clause",
+    "case_statement",
+    "switch_statement",
+    "break_statement",
+    "goto_statement",
+  ];
+
+  const endDiversionTypes = ["if_statement", "else_clause"];
+
+  const ignoredDiversionTypes = [
+    "switch_statement",
+    "case_statement",
+    "goto_statement",
+  ];
+
   if (
-    ignorarTipos.includes(node.type) &&
-    ignorarTipos.includes(node.parent.type)
+    node.type === "return_statement" ||
+    node.type === "number_literal" ||
+    (!(
+      node.type === "compound_statement" &&
+      node.parent.type === "function_definition"
+    ) &&
+      ignorarTipos.includes(node.type) &&
+      (ignoredDiversionTypes.includes(node.parent.type) ||
+        ignorarTipos.includes(node.namedChildren[0]?.type) ||
+        ignorarTipos.includes(node.parent.type) ||
+        (diversionTypes.includes(node.parent.type) &&
+          diversionTypes.includes(node.namedChildren[0]?.type))))
   ) {
     for (const child of node.namedChildren) {
       construirCFG(child, cfg, parentId); // propaga parentId
@@ -108,23 +153,31 @@ function construirCFG(node, cfg = { nodes: [], edges: [] }, parentId = null) {
   // Criar nó relevante
   const id = `n${cfg.nodes.length}`;
   let label = node.type;
+  if (
+    ignorarTipos.includes(node.type) &&
+    endDiversionTypes.includes(node.parent.type) &&
+    ignorarTipos.includes(node.namedChildren[0]?.type)
+  ) {
+    const child = node.namedChildren[0];
+    console.log({ child: child?.type });
 
-  // if (node.type === "return_statement") {
-  //   const child = node.namedChildren[0];
-  //   const isReturnZero = child?.type === "number_literal" && child.text === "0";
-  //   if (isReturnZero) {
-  //     return parentId; // IGNORA return 0;
-  //   } else {
-  //     label = "end"; // outros returns ainda aparecem
-  //   }
-  // }
+    const statement = node.parent.type.split("_")[0];
+    label = `end_${statement}`;
+  }
 
   if (node.type === "if_statement") label = "if";
   if (node.type === "for_statement") label = "for";
   if (node.type === "while_statement") label = "while";
   if (node.type === "break_statement") label = "break";
   if (node.type === "return_statement") label = "return";
-  // if (node.parent?.type === "if_statement" && ignorarTipos.includes(node.type)) label = "else";
+  if (node.type === "goto_statement") label = "goto";
+  if (node.type === "case_statement") label = "case";
+  if (node.type === "switch_statement") label = "switch";
+  if (
+    node.type === "compound_statement" &&
+    node.parent.type === "function_definition"
+  )
+    label = "start";
 
   cfg.nodes.push({ id, label });
   if (parentId !== null) {
@@ -151,8 +204,8 @@ function construirCFG(node, cfg = { nodes: [], edges: [] }, parentId = null) {
     const body = node.namedChildren.find(
       (n) => n.type === "compound_statement"
     );
-    // let bodyLast = id;
     if (body) {
+      cfg.edges.push({ from: lastNode, to: id });
       construirCFG(body, cfg, id);
     }
   } else {
@@ -166,11 +219,24 @@ function construirCFG(node, cfg = { nodes: [], edges: [] }, parentId = null) {
 
 function toDOT(cfg) {
   let dot =
-    "digraph CFG {\nrankdir=LR;\ngraph [fontsize=8, nodesep=0.1, ranksep=0.1];\nnode [fontsize=6, width=0.2, height=0.2, shape=ellipse];\nedge [fontsize=6, penwidth=2, arrowsize=0.4];\n";
+    "digraph CFG {\nrankdir=LR;\ngraph [fontsize=8, nodesep=0.1, ranksep=0.1];\nnode [fontsize=6, width=0.2, height=0.2, shape=ellipse];\nedge [fontsize=6, penwidth=2, arrowsize=0.2];\n";
   for (let node of cfg.nodes) {
-    dot += `  ${node.id} [label="${node.label}"];\n`;
+    let style = "style=filled";
+    let fillcolor;
+
+    if (node.label === "start" || node.label === "end") {
+      fillcolor = "mistyrose"; // vermelho claro
+    } else {
+      fillcolor = "peachpuff"; // laranja claro
+    }
+
+    dot += `  ${node.id} [label="${node.label}", ${style}, fillcolor=${fillcolor}];\n`;
+    // dot += `  ${node.id} [label="${node.label}"];\n`;
   }
   for (let edge of cfg.edges) {
+    if (!edge.from || !edge.to) {
+      continue;
+    }
     dot += `  ${edge.from} -> ${edge.to};\n`;
   }
   dot += "}";
@@ -192,7 +258,8 @@ const parseCode = (code) => {
   const mainBody = mainFunc?.childForFieldName("body");
   if (!mainBody) throw new Error("Função main não encontrada.");
 
-  const cfg = construirCFG(mainBody);
+  const cfg = adicionarNoEnd(construirCFG(mainBody));
+
   return {
     graph: toDOT(cfg),
     nodes: cfg.nodes.length,
@@ -221,6 +288,29 @@ const SELECT_SOLUTION = [
   "created_at as createdAt",
 ];
 
+calculateAvarege = (solution) => {
+  const {
+    cyclomaticComplexity,
+    diversions,
+    logicalConnectives,
+    comparatives,
+    variables,
+    lines,
+    time,
+  } = solution;
+
+  return (
+    (cyclomaticComplexity * 7 +
+      diversions * 6 +
+      logicalConnectives * 5 +
+      comparatives * 4 +
+      variables * 3 +
+      lines * 2 +
+      time * 1) /
+    28
+  );
+};
+
 module.exports = {
   getJudgeAnalysis,
   countLines,
@@ -230,4 +320,5 @@ module.exports = {
   countComparativeCommands,
   parseCode,
   SELECT_SOLUTION,
+  calculateAvarege,
 };

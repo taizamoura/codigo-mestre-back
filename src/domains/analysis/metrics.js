@@ -82,9 +82,11 @@ function countDiversionCommands(codigo) {
   // Remove comentários de linha e bloco
   codigo = codigo.replace(/\/\/.*$/gm, "");
   codigo = codigo.replace(/\/\*[\s\S]*?\*\//g, "");
+  codigo = codigo.replace(/\belse\s+if\b/g, "__ELSEIF__");
 
   // Lista de palavras-chave de desvio
   const comandos = [
+    "__ELSEIF__",
     "\\bif\\b",
     "\\belse\\b",
     "\\bfor\\b",
@@ -128,20 +130,19 @@ function countLogicalConnectives(codigo) {
   return total;
 }
 
-
 function countComparativeCommands(codigo) {
   // Remove comentários
-  codigo = codigo.replace(/\/\/.*$/gm, '');
-  codigo = codigo.replace(/\/\*[\s\S]*?\*\//g, '');
-  codigo = codigo.replace(/^\s*#.*$/gm, '');
+  codigo = codigo.replace(/\/\/.*$/gm, "");
+  codigo = codigo.replace(/\/\*[\s\S]*?\*\//g, "");
+  codigo = codigo.replace(/^\s*#.*$/gm, "");
 
   const operadores = {
-    '==': /==/g,
-    '!=': /!=/g,
-    '>=': />=/g,
-    '<=': /<=/g,
-    '>': /(?<![<>=])>(?![=])/g, // evita >= e >>
-    '<': /(?<![<>=])<(?![=])/g  // evita <= e <<
+    "==": /==/g,
+    "!=": /!=/g,
+    ">=": />=/g,
+    "<=": /<=/g,
+    ">": /(?<![<>=])>(?![=])/g, // evita >= e >>
+    "<": /(?<![<>=])<(?![=])/g, // evita <= e <<
   };
 
   const resultado = {};

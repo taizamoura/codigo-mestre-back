@@ -2,16 +2,20 @@ type User {
   id: Int!
   name: String!
   email: String!
-  birthdate: LocalDate!
   institution: String!
   admin: Boolean!
+  sex: SexEnum!
+}
+
+enum SexEnum {
+  F
+  M
 }
 
 input CreateUserInput {
   name: String!
-  email: String!
-  institution: String!
-  birthdate: LocalDate!
+  user: String!
+  sex: SexEnum!
   admin: Boolean!
 }
 
@@ -22,4 +26,5 @@ extend type Query {
 
 extend type Mutation {
   createUser(data: CreateUserInput!): User @allowGuest
+  createUsers(data: [CreateUserInput!]!): [User!] @allowGuest
 }
