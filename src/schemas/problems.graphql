@@ -33,8 +33,15 @@ type CodeSolution {
 type RankingByProblem {
   rank: Int!
   user: User!
-  score: Float!
-  graph: String!
+  controlFlowCommands: Int
+  logicalOperators: Int
+  comparisonsOperators: Int
+  variables: Int
+  lines: Int
+  executionTimeSeconds: Float
+  cyclomaticComplexity: Int
+  average: Float
+  graph: String
 }
 
 type Ranking {

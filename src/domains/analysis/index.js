@@ -120,6 +120,7 @@ function construirCFG(node, cfg = { nodes: [], edges: [] }, parentId = null) {
     "switch_statement",
     "break_statement",
     "goto_statement",
+    "do_statement",
   ];
 
   const endDiversionTypes = ["if_statement", "else_clause"];
@@ -173,6 +174,7 @@ function construirCFG(node, cfg = { nodes: [], edges: [] }, parentId = null) {
   if (node.type === "goto_statement") label = "goto";
   if (node.type === "case_statement") label = "case";
   if (node.type === "switch_statement") label = "switch";
+  if (node.type === "do_statement") label = "do while";
   if (
     node.type === "compound_statement" &&
     node.parent.type === "function_definition"
@@ -200,12 +202,16 @@ function construirCFG(node, cfg = { nodes: [], edges: [] }, parentId = null) {
         construirCFG(altNode, cfg, id); // funciona para else e else if
       }
     }
-  } else if (node.type === "for_statement" || node.type === "while_statement") {
+  } else if (
+    node.type === "for_statement" ||
+    node.type === "while_statement" ||
+    node.type === "do_statement"
+  ) {
     const body = node.namedChildren.find(
       (n) => n.type === "compound_statement"
     );
     if (body) {
-      cfg.edges.push({ from: lastNode, to: id });
+      cfg.edges.push({ from: id, to: id });
       construirCFG(body, cfg, id);
     }
   } else {
@@ -222,13 +228,7 @@ function toDOT(cfg) {
     "digraph CFG {\nrankdir=LR;\ngraph [fontsize=8, nodesep=0.1, ranksep=0.1];\nnode [fontsize=6, width=0.2, height=0.2, shape=ellipse];\nedge [fontsize=6, penwidth=2, arrowsize=0.2];\n";
   for (let node of cfg.nodes) {
     let style = "style=filled";
-    let fillcolor;
-
-    if (node.label === "start" || node.label === "end") {
-      fillcolor = "mistyrose"; // vermelho claro
-    } else {
-      fillcolor = "peachpuff"; // laranja claro
-    }
+    const fillcolor = "lemonchiffon";
 
     dot += `  ${node.id} [label="${node.label}", ${style}, fillcolor=${fillcolor}];\n`;
     // dot += `  ${node.id} [label="${node.label}"];\n`;

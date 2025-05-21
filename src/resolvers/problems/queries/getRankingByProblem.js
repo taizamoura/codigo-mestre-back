@@ -1,3 +1,5 @@
+const { SELECT_SOLUTION } = require("../../../domains/analysis");
+
 async function getRankingByProblem(_, { problemId }, { database }) {
   return database("solutions")
     .where({ problem_id: problemId })
@@ -10,9 +12,7 @@ async function getRankingByProblem(_, { problemId }, { database }) {
     .orderBy("lines", "asc")
     .orderBy("execution_time_seconds", "asc")
     .select([
-      "user_id as userId",
-      "average as score",
-      "graph",
+      ...SELECT_SOLUTION,
       database.raw(
         `DENSE_RANK() OVER (ORDER BY 
           average ASC, 
